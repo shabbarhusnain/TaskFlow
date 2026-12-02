@@ -29,7 +29,6 @@ const emptyTaskForm = {
   description: '',
   status: 'todo',
   priority: 'medium',
-  assignee: '',
   due_date: '',
 }
 
@@ -186,9 +185,10 @@ function App() {
   const createTask = async (event) => {
     event.preventDefault()
     try {
+      setError('')
       const payload = await apiRequest('/tasks/', {
         method: 'POST',
-        body: JSON.stringify({ ...taskForm, assignee: taskForm.assignee || null }),
+        body: JSON.stringify({ ...taskForm, due_date: taskForm.due_date || null }),
       })
       setTasks((current) => [payload, ...current])
       setTaskForm(emptyTaskForm)
@@ -403,10 +403,6 @@ function App() {
             <label>
               Due date
               <input type="date" value={taskForm.due_date} onChange={(event) => setTaskForm((current) => ({ ...current, due_date: event.target.value }))} />
-            </label>
-            <label>
-              Assignee ID
-              <input type="number" value={taskForm.assignee} onChange={(event) => setTaskForm((current) => ({ ...current, assignee: event.target.value }))} />
             </label>
             <button type="submit" className="primary">Add task</button>
           </form>

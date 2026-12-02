@@ -1,15 +1,18 @@
 from rest_framework import serializers
 
+from comments.serializers import CommentSerializer
+
 from .models import Task
 
 
 class TaskSerializer(serializers.ModelSerializer):
     assignee = serializers.PrimaryKeyRelatedField(read_only=False, queryset=__import__('django.contrib.auth').contrib.auth.get_user_model().objects.all(), required=False, allow_null=True)
+    comments = CommentSerializer(many=True, read_only=True)
 
     class Meta:
         model = Task
-        fields = ('id', 'project', 'title', 'description', 'status', 'priority', 'assignee', 'due_date', 'created_by', 'created_at', 'updated_at')
-        read_only_fields = ('id', 'created_by', 'created_at', 'updated_at')
+        fields = ('id', 'project', 'title', 'description', 'status', 'priority', 'assignee', 'due_date', 'created_by', 'created_at', 'updated_at', 'comments')
+        read_only_fields = ('id', 'created_by', 'created_at', 'updated_at', 'comments')
 
     def validate_assignee(self, value):
         project = self.initial_data.get('project')

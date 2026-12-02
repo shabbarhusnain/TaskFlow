@@ -60,3 +60,15 @@ class TaskFlowApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertGreaterEqual(response.data['tasks'], 1)
         self.assertEqual(response.data['completed_tasks'], 1)
+
+    def test_user_can_comment_on_task(self):
+        self.client.force_authenticate(user=self.user)
+        task = Task.objects.create(project=self.project, title='Review PR', created_by=self.user)
+        comment_response = self.client.post(f'/api/v1/tasks/{task.id}/comments/', {'body': 'Looks good!'}, format='json')
+        self.assertEqual(comment_response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(comment_response.data['task'], task.id)
+        self.assertEqual(comment_response.data['body'], 'Looks good!')
+
+        tasks_response = self.client.get('/api/v1/tasks/')
+        self.assertEqual(tasks_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(tasks_response.data['results'][0]['comments'][0]['body'], 'Looks good!')
